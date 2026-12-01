@@ -3324,3 +3324,32 @@ zero gas price and value from an absent sender. The nonce update adds zero
 state growth. The child that clears the slot and succeeds leaves zero growth.
 The child that halts rolls back the clear, leaving the parent's one unit of
 growth (`SATIN-ACCT-004`, `SATIN-ACCT-011`, `SATIN-ACCT-014`).
+
+**D-232. The evm2-based pin moves to the organization's repositories, at `f88bf2ac`; the adapter and its lockfile stay as they were.**
+Implementation (b) moved from `RealiCZ/mega-evm` at `62f2964a` to `megaeth-labs/mega-evm` at
+`f88bf2ac`, and its evm2 fork from `RealiCZ/evm2` at `c0a91cbb` to `megaeth-labs/evm2` at
+`a782c390`, the fork `next/evm2-fork.env` now pins. Both repositories are public and fetch with no
+credentials. Between the two revisions the implementation:
+
+- moves the evm2 fork onto upstream `39e30c25` (`950712b9`). Upstream's step tracer changes move
+  what the inspector tests expect of Satin's frames, and only that: an empty state-gas reservoir
+  is left out of the struct logs, a step that halts exceptionally costs 0 in the struct logs and
+  the JavaScript tracer, a call or creation step's `stateGasCost` is the state gas it charged
+  before its message, and the JavaScript tracer reports a revert through `exit`. The golden traces
+  are re-blessed for them;
+- sets Satin's frame memory limit explicitly to `2^32 - 1` bytes (`9cb2c014`), because upstream
+  lowers evm2's default to 100 MiB. Under the execution cap no frame can pay for that much memory,
+  so the limit moves no outcome;
+- covers the pending state at memory detention crossings (`bdc71d1f`, `c162831f`) and drops the
+  engine tests that Mega EEST's cases duplicate (`614014be`, `83466482`, `f8a2fdbf`, `d785b737`);
+- adds only build and lint tooling otherwise: the CI build against `megaeth-labs/evm2` with
+  coverage upload (`286104fc`), the architecture lint baseline and its ratchet gate (`e9dbbc02`,
+  `230cab47`, `e82c6416`), and the Mega EEST pin bumps (`b5cf3873`, `6e5427d2`, `576c223e`,
+  `5974f5d6`). `f88bf2ac` itself only merged the organization's `main`; its `next/` equals
+  `286104fc`'s.
+
+No API the adapter uses moved. It builds `--locked` with no change to its source beyond the two
+repository constants, and no change to its manifest or its lockfile. The slice gives the same
+result on the old and the new pins: 1196 cases on both adapters, 2392 passes, no failure, no
+unsupported case, no error, identical digests and no parity mismatch, and the negative case fails
+as it must.

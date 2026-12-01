@@ -52,8 +52,8 @@ use mega_fixture_format::json::{self, Value};
 use op_evm2::{OpTxEnvelope, TxDeposit};
 
 const SPEC: &str = "megaeth/Satin";
-const IMPLEMENTATION_REPOSITORY: &str = "https://github.com/RealiCZ/mega-evm";
-const FORK_REPOSITORY: &str = "https://github.com/RealiCZ/evm2";
+const IMPLEMENTATION_REPOSITORY: &str = "https://github.com/megaeth-labs/mega-evm";
+const FORK_REPOSITORY: &str = "https://github.com/megaeth-labs/evm2";
 
 /// What this adapter can run: state-transition's mandatory groups and the features below.
 const CAPABILITIES: &[&str] = &[
