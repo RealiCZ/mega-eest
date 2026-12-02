@@ -3353,3 +3353,24 @@ repository constants, and no change to its manifest or its lockfile. The slice g
 result on the old and the new pins: 1196 cases on both adapters, 2392 passes, no failure, no
 unsupported case, no error, identical digests and no parity mismatch, and the negative case fails
 as it must.
+
+**D-233. The evm2-based pin moves from `f88bf2ac` to `1570da76`; the evm2 fork pin, the adapter and its lockfile stay as they were.**
+Implementation (b) moved from `f88bf2ac` to `1570da76` in `megaeth-labs/mega-evm`. Its evm2 fork
+stays `megaeth-labs/evm2` at `a782c390`: `next/evm2-fork.env` does not change. Between the two
+revisions the implementation:
+
+- refactors the engine and the scenario driver with no intended change of behaviour, in six
+  commits: `WitnessDb` reads the witness through its accessors (`135c646d`), the regular-gas check
+  answers whether it follows a message (`afb5d29e`), `ChainConfig` answers whether a fork is active
+  (`93c3a06c`), the reference-rule check becomes a ledger method (`86d7492b`), `OpEvmFactory` moves
+  into its own module (`2ea18177`), and the gate chain and factory move into the scenario driver
+  (`35c40dba`). The moved items stay reachable at their old paths (re-exports and a delegating function);
+- drops the eight architecture lint baseline entries those commits fixed (`88ba2617`), taking the
+  baseline from 48 entries to 40;
+- changes only CI otherwise: pull requests into `main` run no mutants job (`39028c82`), and the
+  coverage report is uploaded from inside the checkout (`1570da76`);
+- documents the fork's home and the sync process in `next/evm2-fork.md` (`53e9d743`).
+
+No API the adapter uses moved. It builds `--locked` with no change to its source, its manifest or
+its lockfile. The slice gives the same result on the old and the new pins: the same `SLICE`,
+`PARITY` and `NEGATIVE` lines, with the negative case failing as it must.
