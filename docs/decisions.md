@@ -3374,3 +3374,37 @@ revisions the implementation:
 No API the adapter uses moved. It builds `--locked` with no change to its source, its manifest or
 its lockfile. The slice gives the same result on the old and the new pins: the same `SLICE`,
 `PARITY` and `NEGATIVE` lines, with the negative case failing as it must.
+
+**D-234. The evm2-based pin moves from `1570da76` to `302b1178`, with the evm2 fork at `f6372eb2` (upstream `dc3430ad`); the adapter's lockfile moves to evm2 1.0.0, its source does not change.**
+Implementation (b) moved from `1570da76` to `302b1178` in `megaeth-labs/mega-evm`, and its evm2
+fork from `a782c390` to `f6372eb2` in `megaeth-labs/evm2`, the fork `next/evm2-fork.env` now pins:
+the fork's sync to upstream `main` at `dc3430ad` (megaeth-labs/evm2#7). Between the two revisions
+the implementation:
+
+- moves the evm2 fork onto upstream `dc3430ad` (`9e1bf4b0`). evm2's crates are 1.0.0, and the
+  alloy crates of the implementation's lockfile 2.8.0. The fork no longer carries its patch that
+  read the storage of an account the database reports absent on a state flag: the implementation
+  opts in through the database instead (upstream's `has_storage_for_absent_accounts`), so evm2
+  still reads that storage as revm does and the read set does not change;
+- drops `c-kzg` from evm2's features (`5f300f9c`): evm2 verifies KZG point evaluations with blst
+  whenever blst is built, so they already ran on blst;
+- re-blesses the inspector golden traces two upstream step-cost changes moved (`695c20a9`): the
+  opcode gas of a value call counts its stipend, and the JavaScript tracer's creation step leaves
+  out the gas it forwards;
+- accepts one more label difference against its reference (`302b1178`): a frame memory expansion
+  past the frame memory limit that the frame cannot pay for halts `MemoryOOG`, since evm2 charges
+  the expansion before it checks the limit, where the reference reports `MemoryLimitOOG`; gas,
+  output and state are the same;
+- adds only tests and tooling otherwise: tests pinning EIP-2780 and the type-4 routing to Satin's
+  own handler (`fc668c71`), a check job that fails on an evm2 JIT package in the lockfile (`146bfc4f`), and the
+  fork's CI described in `next/evm2-fork.md` (`d0bada72`).
+
+`302b1178` precedes the implementation's commit that moves its own Mega EEST pin to the suite
+commit recording this decision, so the two repositories do not point at each other.
+
+No API the adapter uses moved. It builds `--locked` with no change to its source or its manifest;
+its lockfile names evm2 and evm2-macros 1.0.0 in place of 0.1.0, and nothing else in it moves. The
+slice gives the same result on the old and the new pins: 1196 cases on both adapters, 2392 passes,
+no failure, no unsupported case, no error, identical digests and no parity mismatch, and the
+negative case fails as it must.
+

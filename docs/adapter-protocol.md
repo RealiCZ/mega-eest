@@ -265,7 +265,7 @@ expectations retain the other fields of each transaction result (D-210).
 | Adapter | Implementation | Pinned by | Build |
 | --- | --- | --- | --- |
 | `adapters/revm` (`adapter-revm`) | revm-based Satin: `megaeth-labs/mega-evm` at `1a981f4b`, through `MegaEvm::execute_transaction` | a cargo git dependency at that commit, with the patches of its own root manifest | `cd adapters/revm && cargo build --locked` |
-| `adapters/evm2` (`adapter-evm2`) | evm2-based Satin: `megaeth-labs/mega-evm` `next/` at `1570da76` with `megaeth-labs/evm2` at `a782c390`, through the single-transaction EVM of its factory (`SatinFactory::evm`) and `Evm::transact` | `tools/fetch-implementations.sh` checks both out under `vendor/` (git-ignored), so the implementation's relative `../../evm2` path resolves | `bash tools/fetch-implementations.sh && cd adapters/evm2 && cargo build --locked` |
+| `adapters/evm2` (`adapter-evm2`) | evm2-based Satin: `megaeth-labs/mega-evm` `next/` at `302b1178` with `megaeth-labs/evm2` at `f6372eb2`, through the single-transaction EVM of its factory (`SatinFactory::evm`) and `Evm::transact` | `tools/fetch-implementations.sh` checks both out under `vendor/` (git-ignored), so the implementation's relative `../../evm2` path resolves | `bash tools/fetch-implementations.sh && cd adapters/evm2 && cargo build --locked` |
 
 Both declare `state-transition` with its mandatory groups, `group:gas-pools`, `group:limit-stop`,
 `group:reads`, `group:oracle-requests`, `group:returned-state` and the features `deposit`,
